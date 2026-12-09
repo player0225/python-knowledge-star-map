@@ -1,0 +1,42 @@
+name: Deploy ATLAS v3.0-alpha
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/deploy.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: atlas-v3-deploy
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Fetch deployment bundle
+        run: |
+          curl -L --fail --retry 3 --retry-delay 2 'https://aka.doubaocdn.com/s/nj51VoFqvO' -o /tmp/atlas.zip
+          rm -rf /tmp/atlas-bundle
+          mkdir -p /tmp/atlas-bundle
+          unzip -q /tmp/atlas.zip -d /tmp/atlas-bundle
+          rsync -a --exclude '.git' /tmp/atlas-bundle/deploy-bundle/ ./
+
+      - name: Commit deployed files
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          if git diff --cached --quiet; then
+            echo 'No changes to deploy'
+            exit 0
+          fi
+          git commit -m 'Deploy ATLAS v3.0-alpha'
+          git push
