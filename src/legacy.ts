@@ -1,6 +1,11 @@
 // @ts-nocheck
 'use strict';
 
+import {
+  EXTRA_CLUSTERS, EXTRA_SOURCES, EXTRA_NODES, EXTRA_EDGES,
+  EXTRA_PATHS, EXTRA_VIDEO_GUIDES, EXTRA_VIDEO_NODE
+} from './atlas-extra';
+
 /* ============================================================
    1. 数据：知识簇 / 知识点 / 关联 / 学习路线 / 来源
    ============================================================ */
@@ -14,6 +19,7 @@ const CLUSTERS = [
   {id:'internals', name:'进阶机制', en:'INTERNALS', color:'#f9a8d4', hint:'解释器与对象模型的深处'},
   {id:'concurrency', name:'并发与性能', en:'CONCURRENCY', color:'#fdba74', hint:'同时做事，并把事做快'},
   {id:'engineering', name:'工程实践', en:'ENGINEERING', color:'#86efac', hint:'从脚本走向可交付的项目'},
+  ...EXTRA_CLUSTERS,
   {id:'libs', name:'Python 库星系', en:'LIBRARY GALAXY', color:'#fb7185', hint:'第三方生态：数据、Web、工程与可视化', satellite:true}
 ];
 
@@ -24,7 +30,8 @@ const SOURCES = {
   flb: {name:'Fluent Python, 2nd ed.', note:'Luciano Ramalho · O\u2019Reilly', url:'https://www.oreilly.com/library/view/fluent-python-2nd/9781492056348/'},
   cookbook: {name:'Python Cookbook, 3rd ed.', note:'David Beazley · O\u2019Reilly', url:'https://www.oreilly.com/library/view/python-cookbook-3rd/9781449340377/'},
   cpython: {name:'CPython Internals', note:'Anthony Shaw · 解释器实现', url:'https://realpython.com/products/cpython-internals-book/'},
-  pypi: {name:'PyPI · Python Package Index', note:'pypi.org · 第三方库索引', url:'https://pypi.org/'}
+  pypi: {name:'PyPI · Python Package Index', note:'pypi.org · 第三方库索引', url:'https://pypi.org/'},
+  ...EXTRA_SOURCES
 };
 
 /* 视频导览：B 站精选，按知识簇给默认片单，个别节点用更贴题的片子覆盖。 */
@@ -83,7 +90,8 @@ const VIDEO_GUIDES = {
   internals:['BV13F411g7CD','BV1tF14BTESN','BV1tt411n7Bv'],
   concurrency:['BV1oa411b7c9','BV1jW411Y7Wj','BV1hJ4m1777G'],
   engineering:['BV1V7411n7CM','BV13WGHz8EEz','BV1sW81zbEkD'],
-  libs:['BV1R64y1u7zX','BV1pH6uBhEpm','BV1XALuzKEwL']
+  libs:['BV1R64y1u7zX','BV1pH6uBhEpm','BV1XALuzKEwL'],
+  ...EXTRA_VIDEO_GUIDES
 };
 
 const VIDEO_NODE = {
@@ -96,7 +104,8 @@ const VIDEO_NODE = {
   desc:'BV1tF14BTESN', meta:'BV13F411g7CD', mem:'BV1tt411n7Bv',
   gil:'BV1hJ4m1777G', thread:'BV1jW411Y7Wj', proc:'BV1bK411A7tV', async:'BV1oa411b7c9', prof:'BV1wm4y1T7bh',
   pytest:'BV1gxArztEjk', pkg:'BV13WGHz8EEz', typing:'BV1sW81zbEkD',
-  numpy:'BV1R64y1u7zX', pandas:'BV1pH6uBhEpm', fastapi:'BV1XALuzKEwL'
+  numpy:'BV1R64y1u7zX', pandas:'BV1pH6uBhEpm', fastapi:'BV1XALuzKEwL',
+  ...EXTRA_VIDEO_NODE
 };
 
 const NODES = [
@@ -836,7 +845,8 @@ X = [[1], [2], [3]]
 y = [2, 4, 6]
 model = LinearRegression().fit(X, y)
 print(model.predict([[4]]))`,
-   warn:'先划分训练/测试集，预处理只能在训练集上 fit；别用测试集调参。'}
+   warn:'先划分训练/测试集，预处理只能在训练集上 fit；别用测试集调参。'},
+  ...EXTRA_NODES
 ];
 
 /* 关联：[a, b, 'pre'] 表示 a 的前置是 b；'next' 表示 a 的延伸是 b；'rel' 表示并列相关 */
@@ -896,27 +906,11 @@ const EDGES = [
   ['pydantic','typing','pre'],['pydantic','dataclass','rel'],
   ['rich','log','rel'],
   ['sklearn','numpy','pre'],['sklearn','pandas','rel'],['sklearn','matplotlib','rel'],
-  ['pkg','fastapi','rel']
+  ['pkg','fastapi','rel'],
+  ...EXTRA_EDGES
 ];
 
-const PATHS = [
-  {title:'语法底座', hint:'先把名字、类型与流程控制装进脑子，写出能跑的脚本。',
-   nodes:['var','types','operators','str','control','loop','comp','unpack']},
-  {title:'数据组织', hint:'列表、字典、集合与切片，决定你如何表达数据。',
-   nodes:['list','tuple','dict','set','slice','sort','copy']},
-  {title:'函数与迭代', hint:'把逻辑封装起来，再用迭代器与生成器处理数据流。',
-   nodes:['def','args','scope','fp','iter','gen','deco','recur']},
-  {title:'对象模型', hint:'用类描述状态与行为，理解 Python 对对象的约定。',
-   nodes:['class','inherit','dunder','prop','dataclass','clsmethod']},
-  {title:'可靠性与工具箱', hint:'异常、资源管理与标准库，让脚本开始像程序。',
-   nodes:['try','exc','with','file','pathlib','collections','itertools','json','re','datetime','ossys','arg']},
-  {title:'进阶与并发', hint:'深入对象协议与解释器，再选择正确的并发模型。',
-   nodes:['desc','meta','dyn','mem','enc','gil','thread','proc','async','cache','prof']},
-  {title:'工程化', hint:'环境、测试、类型与日志，把代码交付给别人。',
-   nodes:['venv','pkg','pytest','pep8','typing','log']},
-  {title:'库星系', hint:'从数值、表格到 Web 与工程库，认识 Python 生态的主力选手。',
-   nodes:['numpy','pandas','polars','matplotlib','requests','httpx','fastapi','django','sqlalchemy','pydantic','rich','sklearn']}
-];
+const PATHS = EXTRA_PATHS;
 
 /* ============================================================
    1.5 本地知识库：解析 / 持久化 / 合并
@@ -1333,6 +1327,26 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const pad2 = n => String(n).padStart(2, '0');
 
+/* 学习进度与标签优先级：只保存节点 id，数据版本变化时自动丢弃失效项 */
+const PROGRESS_KEY = 'python-atlas-progress-v1';
+let learned = new Set();
+let TOP_LIB_LABELS = new Set();
+function refreshLabelPriority() {
+  TOP_LIB_LABELS = new Set(
+    NODES.filter(n => n.c === 'libs').sort((a, b) => b.degree - a.degree).slice(0, 10).map(n => n.id)
+  );
+}
+function loadLearned() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(PROGRESS_KEY) || '[]');
+    learned = new Set(Array.isArray(raw) ? raw.filter(id => nodeById[id]) : []);
+  } catch { learned = new Set(); }
+}
+function saveLearned() {
+  try { localStorage.setItem(PROGRESS_KEY, JSON.stringify([...learned])); } catch {}
+}
+function learnedText() { return `${learned.size} / ${NODES.length}`; }
+
 function rebuildClusterIndex() {
   Object.keys(clusterById).forEach(k => delete clusterById[k]);
   CLUSTERS.forEach((c, i) => { c.index = i; clusterById[c.id] = c; });
@@ -1358,10 +1372,12 @@ function rebuildGraphIndex() {
     else if (e.t === 'next') { A.adj.push({id:e.b, kind:'next'}); B.adj.push({id:e.a, kind:'pre'}); }
     else { A.adj.push({id:e.b, kind:'rel'}); B.adj.push({id:e.a, kind:'rel'}); }
   });
+  refreshLabelPriority();
 }
 
 rebuildClusterIndex();
 rebuildGraphIndex();
+loadLearned();
 
 function hexA(hex, a) {
   const h = hex.replace('#', '');
@@ -1382,7 +1398,9 @@ const CENTERS = {
   internals:   [-0.15, -0.90,  0.15],
   concurrency: [ 0.55, -0.62, -0.55],
   engineering: [-0.15,  0.28, -0.95],
-  libs:        [ 1.50, -0.60,  0.10],
+  typesys:     [ 0.78,  0.62, -0.48],
+  quality:     [-0.82,  0.62, -0.56],
+  libs:        [ 1.44, -0.55,  0.10],
   kb:          [ 1.00,  0.62, -0.18]
 };
 
@@ -1401,7 +1419,7 @@ function cross(a, b) { return [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[
 
 const NARROW_VIEW = window.innerWidth <= 880;
 const SATELLITE_CENTERS = {
-  galaxy: NARROW_VIEW ? [0.60, -0.35, 0.10] : [1.50, -0.60, 0.10],
+  galaxy: NARROW_VIEW ? [0.58, -0.34, 0.10] : [1.44, -0.55, 0.10],
   sphere: NARROW_VIEW ? [0.90, -0.18, 0.08] : [1.62, 0.30, 0.12],
   layers: NARROW_VIEW ? [0.88, -0.40, 0.08] : [1.62, -0.36, 0.12]
 };
@@ -1412,8 +1430,8 @@ function libraryZoom(mode) {
   return mode === 'galaxy' ? (narrow ? 1.82 : 1.62) : (narrow ? 2.04 : 1.82);
 }
 function satelliteRadius(mode) {
-  if (NARROW_VIEW) return mode === 'galaxy' ? 0.26 : 0.16;
-  return mode === 'galaxy' ? 0.38 : 0.30;
+  if (NARROW_VIEW) return mode === 'galaxy' ? 0.29 : 0.18;
+  return mode === 'galaxy' ? 0.44 : 0.36;
 }
 
 function buildGalaxy() {
@@ -1422,16 +1440,17 @@ function buildGalaxy() {
     const members = NODES.filter(n => n.c === cl.id);
     if (!members.length) return;
 
-    /* 库星系：独立于主星云的双臂小星系 */
+    /* 库星系：独立于主星云的多臂小星系，节点变多时自动从双臂扩为三臂 */
     if (cl.satellite) {
       const rnd = mulberry32(0xA11CE + ci * 7919);
+      const armCount = members.length > 18 ? 3 : 2;
       members.forEach((n, i) => {
         const t = (i + 0.5) / members.length;
-        const arm = i % 2;
-        const angle = arm * Math.PI + t * Math.PI * 2.2 + (rnd() - 0.5) * 0.26;
-        const radius = (NARROW_VIEW ? 0.10 : 0.13) + (NARROW_VIEW ? 0.26 : 0.42) * Math.sqrt(t) + (rnd() - 0.5) * 0.04;
+        const arm = i % armCount;
+        const angle = arm * (Math.PI * 2 / armCount) + t * Math.PI * 1.62 + (rnd() - 0.5) * 0.24;
+        const radius = (NARROW_VIEW ? 0.08 : 0.10) + (NARROW_VIEW ? 0.27 : 0.44) * Math.sqrt(t) + (rnd() - 0.5) * 0.035;
         const x = Math.cos(angle) * radius;
-        const y = Math.sin(angle) * radius * (NARROW_VIEW ? 0.62 : 0.75);
+        const y = Math.sin(angle) * radius * (NARROW_VIEW ? 0.62 : 0.72);
         const z = Math.sin(angle * 0.72) * radius * 0.24 + (rnd() - 0.5) * 0.03;
         pos[n.id] = {x:LIB_CENTER[0] + x, y:LIB_CENTER[1] + y, z:LIB_CENTER[2] + z};
       });
@@ -1521,7 +1540,7 @@ function buildLayers() {
   levels.forEach(level => {
     const members = libs.filter(n => n.level === level);
     const total = members.length;
-    const baseR = NARROW_VIEW ? 0.14 : 0.26;
+    const baseR = NARROW_VIEW ? 0.16 : 0.30;
     const rad = baseR * (level === 2 ? 1 : 0.88);
     const dy = (level === 1 ? 0.14 : level === 2 ? 0 : -0.14) * (NARROW_VIEW ? 0.7 : 1);
     members.forEach((node, i) => {
@@ -1879,7 +1898,7 @@ function drawFrame(t) {
       if (state.mode === 'layers') {
         /* 三层小环，与库星系的独立分层形状对齐 */
         const sc = satelliteCenter('layers');
-        const baseR = NARROW_VIEW ? 0.14 : 0.26;
+        const baseR = NARROW_VIEW ? 0.16 : 0.30;
         [1, 2, 3].forEach(level => {
           const rad = baseR * (level === 2 ? 1 : 0.88);
           const dy = (level === 1 ? 0.14 : level === 2 ? 0 : -0.14) * (NARROW_VIEW ? 0.7 : 1);
@@ -1984,8 +2003,9 @@ function drawFrame(t) {
   /* 簇名：作为星群底纹，弱化处理 */
   CLUSTERS.forEach(cl => {
     if (!cl._centroid || cl.satellite) return;
+    if (state.cluster === cl.id) return; // 进入簇视图后由面包屑表达，不再让底纹和节点标签打架
     const c = cl._centroid;
-    const active = state.cluster === cl.id;
+    const active = false;
     const dim = state.cluster && !active ? 0.25 : 1;
     const a = clamp((active ? 0.34 : 0.075) * c.fRatio, active ? 0.14 : 0.03, active ? 0.38 : 0.1) * dim;
     if (c.x < 20 || c.x > W - 20 || c.y < 10 || c.y > H - 6) return;
@@ -2034,6 +2054,14 @@ function drawFrame(t) {
       ctx.moveTo(pr.x, pr.y - fl); ctx.lineTo(pr.x, pr.y + fl);
       ctx.stroke();
     }
+    if (learned.has(n.id) && state.selected !== n.id) {
+      ctx.globalAlpha = Math.max(0.36, alpha * 0.82);
+      ctx.strokeStyle = 'rgba(143,231,211,.78)';
+      ctx.lineWidth = 1.15;
+      ctx.beginPath();
+      ctx.arc(pr.x, pr.y, r * 1.9 + 1.1, -Math.PI * 0.38, Math.PI * 1.18);
+      ctx.stroke();
+    }
     ctx.globalAlpha = 1;
 
     if (state.selected === n.id) {
@@ -2059,7 +2087,7 @@ function drawFrame(t) {
 
 function labelWidth(n) {
   if (!n._w) {
-    const size = W < 640 ? 12.2 : (n.c === 'libs' ? 12.2 : 14.5);
+    const size = W < 640 ? 12.2 : (n.c === 'libs' ? 13 : 14.5);
     ctx.font = getFont(size, 400);
     n._w = ctx.measureText(n.name).width;
   }
@@ -2077,16 +2105,18 @@ function drawLabels(t, sorted) {
     if (!force && placedCount >= labelCap) return;
     if (!force && n.c === 'libs' && W < 640 && state.cluster !== 'libs') return;
     if (!force && n.c === 'libs' && state.mode !== 'galaxy' && state.cluster !== 'libs') return;
+    /* 主视图只展示度数最高的 10 个库标签，减少右侧星群拥挤；进入库星系后全部展开 */
+    if (!force && n.c === 'libs' && state.cluster !== 'libs' && !TOP_LIB_LABELS.has(n.id)) return;
     const pr = n._pr;
     if (pr.x < -40 || pr.x > W + 40 || pr.y < -30 || pr.y > H + 30) return;
     const depth = clamp((pr.z + 1.15) / 2.3, 0, 1);
-    if (!force && depth < 0.34) return;
+    if (!force && depth < 0.34 && n.c !== state.cluster) return;
     if (state.cluster && n.c !== state.cluster && !force) return;
-    const labelSize = W < 640 ? 12.2 : (n.c === 'libs' ? 12.2 : 14.5);
+    const labelSize = W < 640 ? 12.2 : (n.c === 'libs' ? 13 : 14.5);
     const w = labelWidth(n);
-    const h = n.c === 'libs' ? 19 : 21;
+    const h = n.c === 'libs' ? 20 : 21;
     const gap = 8;
-    const candidates = n.c === 'libs' ? [
+    const candidates = [
       {x:pr.x + n._rr + gap, y:pr.y - h/2},
       {x:pr.x - n._rr - gap - w, y:pr.y - h/2},
       {x:pr.x - w/2, y:pr.y - n._rr - gap - h},
@@ -2094,13 +2124,12 @@ function drawLabels(t, sorted) {
       {x:pr.x + n._rr * 0.82, y:pr.y - n._rr * 0.82 - h},
       {x:pr.x - n._rr * 0.82 - w, y:pr.y - n._rr * 0.82 - h},
       {x:pr.x + n._rr * 0.82, y:pr.y + n._rr * 0.82},
-      {x:pr.x - n._rr * 0.82 - w, y:pr.y + n._rr * 0.82},
+      {x:pr.x - n._rr * 0.82 - w, y:pr.y + n._rr * 0.82}
+    ];
+    if (n.c === 'libs') candidates.push(
       {x:pr.x + n._rr + gap + 18, y:pr.y - n._rr - gap - h - 10},
       {x:pr.x + n._rr + gap + 18, y:pr.y + n._rr + gap + 8}
-    ] : [
-      {x:pr.x + n._rr + gap, y:pr.y - h/2},
-      {x:pr.x - n._rr - gap - w, y:pr.y - h/2}
-    ];
+    );
     let chosen = null;
     for (const c of candidates) {
       const box = {x:c.x - 5, y:c.y - 2.5, w:w + 10, h:h + 5};
@@ -2120,6 +2149,11 @@ function drawLabels(t, sorted) {
     ctx.fill();
     if (isSel || isHov) {
       ctx.strokeStyle = isSel ? 'rgba(210,203,255,.5)' : 'rgba(210,203,255,.2)';
+      ctx.lineWidth = 1;
+      roundRect(chosen.box.x, chosen.box.y, chosen.box.w, chosen.box.h, 7);
+      ctx.stroke();
+    } else if (learned.has(n.id)) {
+      ctx.strokeStyle = 'rgba(143,231,211,.24)';
       ctx.lineWidth = 1;
       roundRect(chosen.box.x, chosen.box.y, chosen.box.w, chosen.box.h, 7);
       ctx.stroke();
@@ -2240,8 +2274,48 @@ function hitNode(clientX, clientY) {
   return best;
 }
 
+/* 悬停速览：桌面端在光标旁给出“这条星为什么值得点”的上下文 */
+const nodePeek = document.getElementById('nodePeek');
+let peekId = null;
+let peekHideTimer = 0;
+function hideNodePeek() {
+  peekId = null;
+  if (!nodePeek) return;
+  nodePeek.classList.remove('on');
+  clearTimeout(peekHideTimer);
+  peekHideTimer = setTimeout(() => { if (!nodePeek.classList.contains('on')) nodePeek.hidden = true; }, 140);
+}
+function showNodePeek(n, clientX, clientY) {
+  if (!nodePeek || !n) { hideNodePeek(); return; }
+  if (!window.matchMedia || !window.matchMedia('(hover:hover) and (pointer:fine)').matches) return;
+  peekId = n.id;
+  clearTimeout(peekHideTimer);
+  const cl = clusterById[n.c] || {name:'知识库', color:'#fbbf24'};
+  nodePeek.innerHTML = `
+    <div class="peek-name" style="--peek-color:${cl.color}"><i></i><span>${esc(n.name)}</span></div>
+    <div class="peek-meta">${esc(cl.name)} · ${LEVEL_LABEL[n.level] || '进阶'} · ${n.degree} 条关联${learned.has(n.id) ? ' · 已掌握' : ''}</div>
+    <div class="peek-desc">${esc(n.desc || '')}</div>
+    <div class="peek-cta">点击展开详情 · 双击设为中心</div>`;
+  nodePeek.hidden = false;
+  const host = document.getElementById('main');
+  const r = host ? host.getBoundingClientRect() : {left:0, top:0, width:window.innerWidth, height:window.innerHeight};
+  let left = clientX - r.left + 18;
+  let top = clientY - r.top + 16;
+  nodePeek.style.left = '0px'; nodePeek.style.top = '0px';
+  requestAnimationFrame(() => {
+    if (peekId !== n.id) return;
+    const w = nodePeek.offsetWidth || 220, h = nodePeek.offsetHeight || 100;
+    left = Math.max(10, Math.min(left, r.width - w - 10));
+    top = Math.max(10, Math.min(top, r.height - h - 10));
+    nodePeek.style.left = left + 'px';
+    nodePeek.style.top = top + 'px';
+    nodePeek.classList.add('on');
+  });
+}
+
 canvas.addEventListener('pointerdown', e => {
   if (e.button !== 0 && e.pointerType === 'mouse') return;
+  hideNodePeek();
   canvas.setPointerCapture(e.pointerId);
   pointers.set(e.pointerId, {x:e.clientX, y:e.clientY});
   if (pointers.size === 1) {
@@ -2263,6 +2337,8 @@ canvas.addEventListener('pointermove', e => {
     if (id !== state.hovered) {
       state.hovered = id;
       canvas.style.cursor = id ? 'pointer' : 'grab';
+      if (id) showNodePeek(hit, e.clientX, e.clientY);
+      else hideNodePeek();
       needsRender = true;
     }
     return;
@@ -2310,6 +2386,7 @@ function endPointer(e) {
     const hit = hitNode(e.clientX, e.clientY);
     state.hovered = hit ? hit.id : null;
     canvas.style.cursor = hit ? 'pointer' : 'grab';
+    if (hit) showNodePeek(hit, e.clientX, e.clientY); else hideNodePeek();
     needsRender = true;
   }
 }
@@ -2320,6 +2397,7 @@ canvas.addEventListener('pointercancel', e => {
   canvas.classList.remove('dragging');
 });
 canvas.addEventListener('pointerleave', () => {
+  hideNodePeek();
   if (!dragState) { state.hovered = null; canvas.style.cursor = 'grab'; needsRender = true; }
 });
 canvas.addEventListener('dblclick', e => {
@@ -2362,7 +2440,7 @@ function renderSidebar() {
   const list = document.getElementById('clusterList');
   list.innerHTML = CLUSTERS.map(cl => {
     const count = NODES.filter(n => n.c === cl.id).length;
-    return `<button class="cluster-btn ${state.cluster === cl.id ? 'on' : ''}" data-cluster="${cl.id}" aria-pressed="${state.cluster === cl.id}" title="${esc(cl.hint)}">
+    return `<button class="cluster-btn ${cl.satellite ? 'cluster-wide' : ''} ${state.cluster === cl.id ? 'on' : ''}" data-cluster="${cl.id}" aria-pressed="${state.cluster === cl.id}" title="${esc(cl.hint)}">
       <i style="background:${cl.color};box-shadow:0 0 9px ${cl.color}"></i>
       <span>${cl.name}</span><b>${count}</b></button>`;
   }).join('');
@@ -2401,7 +2479,7 @@ function setCluster(id) {
   const pageLede = document.getElementById('pageLede');
   if (pageTitle) pageTitle.textContent = id === 'libs' ? 'Python 库星系' : 'Python 知识星系';
   if (pageLede) pageLede.textContent = id === 'libs'
-    ? '12 个常用库，从数据处理到 Web 服务，各有自己的轨道'
+    ? `${NODES.filter(n => n.c === 'libs').length} 个常用库，从数据处理、Web 到 AI 与工具链，各有自己的轨道`
     : '从变量出发，看见语法、抽象与并发如何相连';
   const homeNav = document.getElementById('navHome');
   const libNav = document.getElementById('navLibrary');
@@ -2422,7 +2500,22 @@ function setCluster(id) {
     state.zoomTarget = libraryZoom(state.mode);
     const zl = document.getElementById('zoomLabel'); if (zl) zl.textContent = Math.round(state.zoomTarget * 100) + '%';
     state.focusing = true; state.pauseUntil = performance.now() + 7000;
-  } else if (prev === 'libs' && id !== 'libs') {
+  } else if (id) {
+    /* 选中任意知识簇时把镜头送到该簇质心，避免新簇藏在星图边缘 */
+    const layout = LAYOUTS[state.mode] || {};
+    const members = NODES.filter(n => n.c === id);
+    const pts = members.map(n => layout[n.id]).filter(Boolean);
+    if (pts.length) {
+      const cx = pts.reduce((s, p) => s + p.x, 0) / pts.length;
+      const cy = pts.reduce((s, p) => s + p.y, 0) / pts.length;
+      const cz = pts.reduce((s, p) => s + p.z, 0) / pts.length;
+      state.targetCamX = cx; state.targetCamY = cy; state.targetCamZ = cz;
+      state.targetYaw = 0; state.targetPitch = 0;
+      state.zoomTarget = id === 'typesys' || id === 'quality' ? 1.42 : 1.28;
+      const zl = document.getElementById('zoomLabel'); if (zl) zl.textContent = Math.round(state.zoomTarget * 100) + '%';
+      state.focusing = true; state.pauseUntil = performance.now() + 7000;
+    }
+  } else if (prev) {
     state.targetCamX = 0; state.targetCamY = 0; state.targetCamZ = 0;
     state.targetYaw = 0; state.targetPitch = 0;
     state.zoomTarget = 1;
@@ -2442,10 +2535,65 @@ function renderStats() {
   document.getElementById('clusterCount').textContent = CLUSTERS.length;
   document.getElementById('navAllCount').textContent = NODES.length;
   document.getElementById('navLibCount').textContent = NODES.filter(n => n.c === 'libs').length;
+  const routeCount = document.getElementById('navRouteCount');
+  if (routeCount) routeCount.textContent = `${PATHS.length} 站`;
+  const learnedTotal = document.getElementById('learnedTotal');
+  if (learnedTotal) learnedTotal.textContent = NODES.length;
+  renderProgress();
   const kbCount = NODES.filter(n => n.imported).length;
   const badge = document.getElementById('kbBadge');
   if (badge) badge.textContent = kbCount;
   document.getElementById('sideLine').innerHTML = `以 ${NODES.length} 个知识点为星，<br>绘制一条自己的 Python 轨道。`;
+}
+
+function renderProgress() {
+  const total = NODES.length || 1;
+  const pct = Math.round(learned.size / total * 100);
+  const ring = document.getElementById('progressRing');
+  const label = document.getElementById('progressPct');
+  const count = document.getElementById('learnedCount');
+  const totalEl = document.getElementById('learnedTotal');
+  if (ring) ring.style.setProperty('--p', pct);
+  if (label) label.textContent = `${pct}%`;
+  if (count) count.textContent = learned.size;
+  if (totalEl) totalEl.textContent = NODES.length;
+  const card = document.getElementById('progressCard');
+  if (card) card.title = `已掌握 ${learned.size} / ${NODES.length} 个知识点`;
+}
+
+function toggleLearned(id) {
+  const n = nodeById[id];
+  if (!n) return;
+  if (learned.has(id)) {
+    learned.delete(id);
+    toast('已取消掌握标记');
+  } else {
+    learned.add(id);
+    toast('已标记掌握 · 进度已保存');
+  }
+  saveLearned();
+  renderProgress();
+  renderDialogs();
+  if (state.selected === id) {
+    const body = detail.querySelector('.detail-body');
+    const scroll = body ? body.scrollTop : 0;
+    openDetail(n);
+    requestAnimationFrame(() => {
+      const nextBody = detail.querySelector('.detail-body');
+      if (nextBody) nextBody.scrollTop = scroll;
+    });
+  }
+  needsRender = true;
+}
+
+function suggestNext(n) {
+  if (!n) return null;
+  const ordered = n.adj
+    .map(a => ({node:nodeById[a.id], kind:a.kind}))
+    .filter(x => x.node && !learned.has(x.node.id))
+    .sort((a, b) => (KIND_ORDER[a.kind] - KIND_ORDER[b.kind]) || (b.node.degree - a.node.degree));
+  if (ordered.length) return ordered[0].node;
+  return NODES.find(x => x.c === n.c && !learned.has(x.id) && x.id !== n.id) || null;
 }
 
 function highlightCode(code) {
@@ -2477,6 +2625,7 @@ function selectNode(id) {
 function clearSelection() {
   state.selected = null;
   state.spinYaw = 0; state.spinPitch = 0;
+  hideNodePeek();
   detail.classList.remove('open');
   detail.setAttribute('aria-hidden', 'true');
   needsRender = true;
@@ -2579,9 +2728,15 @@ function openDetail(n) {
       <div class="tags">
         <span class="tag lv lv${n.level || 2}">${LEVEL_LABEL[n.level] || '进阶'}</span>
         <span class="tag">${n.degree} 条关联</span>
+        ${learned.has(n.id) ? '<span class="tag learned">已掌握</span>' : ''}
         ${isImported ? `<span class="tag" title="${esc(origin)}">来自 ${esc(origin)}</span>` : '<span class="tag">PY 3.15</span>'}
       </div>
       <p class="detail-desc"${isImported ? ' style="white-space:pre-line"' : ''}>${esc(n.desc)}</p>
+      <button class="learn-toggle ${learned.has(n.id) ? 'on' : ''}" data-learn aria-pressed="${learned.has(n.id)}">
+        <span class="learn-ico">✓</span>
+        <span>${learned.has(n.id) ? '已掌握 · 点击取消' : '标记为已掌握'}</span>
+        <small>记录到本机</small>
+      </button>
       ${renderVideoBlock(n, cl)}
       ${codeHtml}
       ${warnHtml}
@@ -2593,6 +2748,7 @@ function openDetail(n) {
     </div>
     <div class="detail-foot">
       <button class="btn-ghost" data-close-detail><span>关闭</span></button>
+      <button class="btn-ghost" data-next><span>下一站</span></button>
       <button class="btn-accent" data-center><span>设为中心</span></button>
     </div>`;
 
@@ -2606,6 +2762,14 @@ function openDetail(n) {
   const shareBtn = detail.querySelector('[data-share]');
   if (shareBtn) shareBtn.addEventListener('click', shareCurrent);
   detail.querySelector('[data-center]').addEventListener('click', () => focusNode(n));
+  const learnBtn = detail.querySelector('[data-learn]');
+  if (learnBtn) learnBtn.addEventListener('click', () => toggleLearned(n.id));
+  const nextBtn = detail.querySelector('[data-next]');
+  if (nextBtn) nextBtn.addEventListener('click', () => {
+    const next = suggestNext(n);
+    if (next) focusNode(next);
+    else toast('这个星簇已经全部掌握，去别的轨道看看');
+  });
   detail.querySelectorAll('[data-goto]').forEach(b => b.addEventListener('click', () => {
     const target = nodeById[b.dataset.goto];
     if (target) focusNode(target);
@@ -2761,6 +2925,28 @@ document.getElementById('navLibrary').addEventListener('click', () => {
 document.getElementById('navAll').addEventListener('click', () => openDialog('allDialog'));
 document.getElementById('aboutBtn').addEventListener('click', () => openDialog('aboutDialog'));
 document.getElementById('metaAbout').addEventListener('click', () => openDialog('aboutDialog'));
+
+document.getElementById('progressReset').addEventListener('click', () => {
+  if (!learned.size) { toast('还没有学习进度'); return; }
+  learned.clear();
+  saveLearned();
+  renderProgress();
+  renderDialogs();
+  if (state.selected && nodeById[state.selected]) openDetail(nodeById[state.selected]);
+  needsRender = true;
+  toast('学习进度已重置');
+});
+document.getElementById('randomBtn').addEventListener('click', roamRandom);
+function roamRandom() {
+  const pool = NODES.filter(n => !learned.has(n.id) && n.c !== 'kb');
+  const fallback = NODES.filter(n => n.c !== 'kb');
+  const list = pool.length ? pool : fallback;
+  const pick = list[Math.floor(Math.random() * list.length)];
+  if (pick) {
+    focusNode(pick);
+    toast(`漫游到「${pick.name}」`);
+  }
+}
 
 function openDialog(id) {
   const d = document.getElementById(id);
@@ -3040,18 +3226,25 @@ document.getElementById('labelBtn').addEventListener('click', e => {
 
 /* 路线 / 全部知识点 */
 function renderDialogs() {
+  const routeHead = document.querySelector('#routeDialog .dlg-head .kicker span');
+  if (routeHead) routeHead.textContent = `LEARNING ROUTE · ${PATHS.length} STAGES`;
   document.getElementById('routeStages').innerHTML = PATHS.map((stage, i) => {
+    const done = stage.nodes.filter(id => learned.has(id)).length;
+    const pct = Math.round(done / Math.max(1, stage.nodes.length) * 100);
+    const first = stage.nodes.find(id => nodeById[id] && !learned.has(id)) || stage.nodes[0];
     const chips = stage.nodes.map(id => {
       const n = nodeById[id]; if (!n) return '';
       const cl = clusterById[n.c];
-      return `<button class="chip" data-node="${n.id}"><i style="background:${cl.color};box-shadow:0 0 6px ${cl.color}"></i><span>${esc(n.name)}</span></button>`;
+      return `<button class="chip ${learned.has(n.id) ? 'learned' : ''}" data-node="${n.id}"><i style="background:${cl.color};box-shadow:0 0 6px ${cl.color}"></i><span>${esc(n.name)}</span></button>`;
     }).join('');
     return `<div class="route-stage">
       <div class="route-no"><span>${pad2(i + 1)}</span></div>
       <div class="route-main">
-        <div class="route-title"><span>${esc(stage.title)}</span><small>${stage.nodes.length} 个知识点</small></div>
+        <div class="route-title"><span>${esc(stage.title)}</span><small><b>${done}</b> / ${stage.nodes.length} 已掌握</small></div>
+        <div class="route-progress" aria-hidden="true"><i style="width:${pct}%"></i></div>
         <div class="route-desc">${esc(stage.hint)}</div>
         <div class="chips">${chips}</div>
+        ${first ? `<button class="route-start" data-route-start="${first}">${done ? '继续' : '开始'}这条线</button>` : ''}
       </div>
     </div>`;
   }).join('');
@@ -3060,13 +3253,21 @@ function renderDialogs() {
     const members = NODES.filter(n => n.c === cl.id);
     return `<div class="all-group">
       <h3><i style="background:${cl.color};box-shadow:0 0 7px ${cl.color}"></i><span>${cl.name}</span><small>${members.length}</small></h3>
-      <div class="chips">${members.map(n => `<button class="chip" data-node="${n.id}"><i style="background:${cl.color}"></i><span>${esc(n.name)}</span></button>`).join('')}</div>
+      <div class="chips">${members.map(n => `<button class="chip ${learned.has(n.id) ? 'learned' : ''}" data-node="${n.id}"><i style="background:${cl.color}"></i><span>${esc(n.name)}</span></button>`).join('')}</div>
     </div>`;
   }).join('');
 
   document.querySelectorAll('[data-node]').forEach(btn => {
     btn.addEventListener('click', () => {
       const n = nodeById[btn.dataset.node];
+      const dlg = btn.closest('dialog');
+      if (dlg) dlg.close();
+      if (n) setTimeout(() => focusNode(n), 60);
+    });
+  });
+  document.querySelectorAll('[data-route-start]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const n = nodeById[btn.dataset.routeStart];
       const dlg = btn.closest('dialog');
       if (dlg) dlg.close();
       if (n) setTimeout(() => focusNode(n), 60);
@@ -3090,6 +3291,7 @@ document.getElementById('exportBtn').addEventListener('click', () => {
       lines.push('### ' + n.name + (n.en ? ' · ' + n.en : ''));
       lines.push('');
       lines.push('- 难度：' + (LEVEL_LABEL[n.level] || '进阶'));
+      lines.push('- 状态：' + (learned.has(n.id) ? '已掌握' : '未掌握'));
       lines.push('- 关联：' + n.degree + ' 条');
       const vg = videoGuideFor(n);
       if (vg) lines.push('- 视频：[' + vg.featured.title + '](https://www.bilibili.com/video/' + vg.featured.id + ')');
@@ -3141,6 +3343,12 @@ document.addEventListener('keydown', e => {
   const tag = (e.target.tagName || '').toLowerCase();
   const typing = tag === 'input' || tag === 'textarea' || e.target.isContentEditable;
   const dialogOpen = !!document.querySelector('dialog[open]');
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+    e.preventDefault();
+    searchInput.focus();
+    searchInput.select();
+    return;
+  }
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   if (e.key === '/' && !typing && !dialogOpen) {
     e.preventDefault();
@@ -3149,6 +3357,7 @@ document.addEventListener('keydown', e => {
     return;
   }
   if (e.key === 'Escape' && !dialogOpen) {
+    hideNodePeek();
     if (!searchPop.hidden) hideSearchPop();
     else if (document.getElementById('sidebar').classList.contains('open')) setSidebarOpen(false);
     else if (detail.classList.contains('open')) clearSelection();
@@ -3174,6 +3383,15 @@ document.addEventListener('keydown', e => {
     state.zoomTarget = 1;
     updateZoomLabel();
     needsRender = true;
+  } else if (e.key.toLowerCase() === 'x') {
+    e.preventDefault();
+    roamRandom();
+  } else if (e.key.toLowerCase() === 'l' && state.selected) {
+    e.preventDefault();
+    toggleLearned(state.selected);
+  } else if (e.key === '?') {
+    e.preventDefault();
+    openDialog('aboutDialog');
   }
 });
 

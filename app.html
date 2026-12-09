@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="Python 3.15.3 知识星图：70 个知识点、核心星系与库星系、学习路线，可旋转缩放的三维知识宇宙。">
+<meta name="description" content="Python 3.15.3 知识星图：117 个知识点、核心星系与 31 个库节点、学习路线与进度记录，可旋转缩放的三维知识宇宙。">
 <meta name="theme-color" content="#060a12">
 <meta name="color-scheme" content="dark">
 <title>Python 知识星图 · 让知识相互连接</title>
@@ -66,17 +66,27 @@
       </button>
       <button class="nav" id="navLibrary">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M12 3l1.4 4.2L17.5 8.6l-4.1 1.4L12 14l-1.4-4L6.5 8.6l4.1-1.4z"/><circle cx="18.5" cy="17.5" r="1.6"/><path d="M5.5 17.5h7" stroke-dasharray="1.5 2.5"/></svg>
-        <span>Python 库星系</span><span class="count" id="navLibCount">12</span>
+        <span>Python 库星系</span><span class="count" id="navLibCount">31</span>
       </button>
       <button class="nav" id="navRoute">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="5" cy="6" r="2"/><circle cx="19" cy="18" r="2"/><path d="M7 6h6a4 4 0 0 1 0 8H9a3 3 0 0 0 0 6h8" stroke-dasharray="2 3"/></svg>
-        <span>学习路线</span><span class="count">8 站</span>
+        <span>学习路线</span><span class="count" id="navRouteCount">12 站</span>
       </button>
       <button class="nav" id="navAll">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 6h14M5 12h14M5 18h9"/><circle cx="19" cy="18" r="1" fill="currentColor" stroke="none"/></svg>
-        <span>全部知识点</span><span class="count" id="navAllCount">70</span>
+        <span>全部知识点</span><span class="count" id="navAllCount">117</span>
       </button>
       </nav>
+
+      <div class="progress-card" id="progressCard">
+        <div class="progress-ring" id="progressRing" style="--p:0"><span id="progressPct">0%</span></div>
+        <div class="progress-copy">
+          <span>LEARNING PROGRESS</span>
+          <b>已掌握 <em id="learnedCount">0</em> / <span id="learnedTotal">117</span></b>
+          <small>在详情里标记，进度只保存在本机</small>
+        </div>
+        <button class="progress-reset" id="progressReset" type="button" title="重置学习进度" aria-label="重置学习进度">↺</button>
+      </div>
 
       <div class="kb-card" id="kbCard">
         <div class="kb-card-top">
@@ -91,20 +101,20 @@
       </div>
 
       <div class="side-section">
-        <div class="section-title"><span>知识簇 / CLUSTERS</span><small id="clusterCount">10</small></div>
+        <div class="section-title"><span>知识簇 / CLUSTERS</span><small id="clusterCount">12</small></div>
         <div id="clusterList"></div>
       </div>
 
       <div class="side-section sources-fold">
         <details id="sourcesDetails">
-          <summary class="section-title"><span>资料来源 / SOURCES</span><small id="sourceCount">7</small><span class="fold-arrow">⌄</span></summary>
+          <summary class="section-title"><span>资料来源 / SOURCES</span><small id="sourceCount">11</small><span class="fold-arrow">⌄</span></summary>
           <div id="sourceList"></div>
         </details>
       </div>
 
       <div class="side-bottom">
         <svg class="orbit-mark" width="38" height="22" viewBox="0 0 38 22" fill="none"><ellipse cx="19" cy="11" rx="17" ry="5" stroke="currentColor" stroke-width=".7"/><circle cx="19" cy="11" r="2.4" stroke="currentColor" stroke-width=".8"/><circle cx="33.4" cy="7.4" r="1.2" fill="currentColor"/></svg>
-        <strong id="sideLine">以 70 个知识点为星，<br>绘制一条自己的 Python 轨道。</strong>
+        <strong id="sideLine">以 117 个知识点为星，<br>绘制一条自己的 Python 轨道。</strong>
         <p>点开任意星点，查看解释、示例代码与易错点。</p>
         <button class="export-btn" id="exportBtn"><span>导出学习清单</span><span>↓</span></button>
       </div>
@@ -113,16 +123,17 @@
 
     <main class="main" id="main" tabindex="-1" aria-labelledby="pageTitle">
       <div class="cosmos"><div class="nebula"></div></div>
-      <div class="stage" id="stage"><canvas id="graph" tabindex="0" aria-describedby="gestureHint" aria-label="Python 知识星图。拖拽旋转，滚轮缩放，点击星点查看详情；方向键旋转，加减号缩放，数字 1、2、3 切换视图。"></canvas></div>
+      <div class="stage" id="stage"><canvas id="graph" tabindex="0" aria-describedby="gestureHint" aria-label="Python 知识星图。拖拽旋转，滚轮缩放，点击星点查看详情；方向键旋转，加减号缩放，数字 1、2、3 切换视图，X 随机漫游，L 标记掌握。"></canvas></div>
+      <div class="node-peek" id="nodePeek" hidden></div>
 
       <div class="heading">
         <div class="kicker"><i></i><span id="kickerText">示例星系 · 编程语言 / PYTHON 3.15.3</span></div>
         <h1 id="pageTitle">Python 知识星系</h1>
         <p id="pageLede">从变量出发，看见语法、抽象与并发如何相连</p>
         <div class="meta">
-          <span><b id="statNodes">70</b>知识点</span><span class="sep"></span>
+          <span><b id="statNodes">117</b>知识点</span><span class="sep"></span>
           <span><b id="statEdges">—</b>关联</span><span class="sep"></span>
-          <span><b id="statSources">7</b>篇来源</span>
+          <span><b id="statSources">11</b>篇来源</span>
           <button id="metaAbout">图谱说明 ↗</button>
         </div>
       </div>
@@ -138,6 +149,8 @@
           <button id="zoomOut" aria-label="缩小"><span>−</span></button>
           <span class="zoom" id="zoomLabel">100%</span>
           <button id="zoomIn" aria-label="放大"><span>＋</span></button>
+          <span class="divider"></span>
+          <button id="randomBtn" aria-label="随机漫游一个知识点"><span>漫游</span></button>
         </div>
         <div class="controls">
           <button id="autoBtn" class="on" aria-pressed="true"><span>自转</span></button>
@@ -145,7 +158,7 @@
           <button id="labelBtn" class="on" aria-pressed="true"><span>标签</span></button>
         </div>
       </div>
-      <div class="gesture" id="gestureHint"><span>拖动旋转 · 滚轮缩放 · 1/2/3 切换视图 · / 搜索</span><span>双击星点设为视图中心</span></div>
+      <div class="gesture" id="gestureHint"><span>拖动旋转 · 滚轮缩放 · 1/2/3 切换视图 · / 搜索 · X 漫游</span><span>双击星点设为视图中心 · 详情里标记掌握</span></div>
 
       <aside class="detail" id="detail" role="region" aria-label="知识点详情" aria-live="polite" aria-hidden="true"></aside>
     </main>
@@ -156,9 +169,9 @@
   <div class="dlg-shell">
     <div class="dlg-head">
       <div>
-        <div class="kicker"><i></i><span>LEARNING ROUTE · 8 STAGES</span></div>
+        <div class="kicker"><i></i><span>LEARNING ROUTE · 12 STAGES</span></div>
         <h2 id="routeTitle">Python 学习路线</h2>
-        <p>按依赖关系整理的一条主线，从语法到工程化，再进入库星系。点击任意知识点，直接定位到星图中的那颗星。</p>
+        <p>按依赖关系整理的一条主线，从语法到工程化，再进入数据、Web 与工具链。点击任意知识点，直接定位到星图中的那颗星。</p>
       </div>
       <button class="dlg-close" data-close aria-label="关闭"><span>×</span></button>
     </div>
@@ -194,13 +207,14 @@
       <p>星点代表知识点，颜色代表所属知识簇，连线代表概念之间的依赖、延伸或并列关系。星点越大，关联越多；连线越亮，越靠近当前选中的星。</p>
       <div class="about-grid">
         <div class="about-card"><b>怎么读</b><span class="legend-dot" style="background:#7dd3fc;box-shadow:0 0 8px #7dd3fc"></span>颜色 = 知识簇<br><span class="legend-dot" style="background:#c5bef4;box-shadow:0 0 8px #c5bef4"></span>线 = 概念关联<br>大小 = 关联数量</div>
-        <div class="about-card"><b>怎么操作</b>拖拽：旋转星图<br>滚轮：缩放<br>点击：查看详情<br>双击：设为视图中心<br>1/2/3：切换视图</div>
+        <div class="about-card"><b>怎么操作</b>拖拽：旋转星图<br>滚轮 / 双指：缩放<br>点击：查看详情<br>双击：设为中心<br>1/2/3：切换视图<br><kbd>/</kbd> 或 <kbd>⌘K</kbd>：搜索 · <kbd>X</kbd> 漫游<br><kbd>L</kbd> 标记掌握 · <kbd>?</kbd> 打开说明</div>
       </div>
-      <p>学习路线把核心知识点串成 8 站，按“语法 → 数据 → 函数 → 对象 → 可靠性 → 并发 → 工程 → 库星系”推进；也可以完全抛开路线，从任意一颗星开始探索。</p>
+      <p>学习路线把核心知识点串成 12 站，按“语法 → 数据 → 函数 → 对象 → 可靠性 → 进阶 → 并发 → 工程 → 工具链 → 数据 AI → Web → CLI”推进；也可以完全抛开路线，从任意一颗星开始探索。</p>
+      <p>详情里的「标记为已掌握」会把进度写入当前浏览器：侧栏显示总进度，路线每一站显示完成比例，导出的 Markdown 也会带上状态。进度不会上传服务器。</p>
       <p>内容为学习整理，代码示例以 Python 3.15.3 为准；细节与边界情况请以 Python 官方文档和各条来源为准。</p>
       <p>3.15 的重点变化已写进对应星点：t-string（3.14）、frozendict、lazy import、推导式解包、默认 UTF-8、profiling / Tachyon，以及 free-threaded 构建的稳定 ABI。</p>
       <p>详情里的「视频讲解」是 B 站精选外链，会在新窗口打开；视频版权归原作者，页面本身不缓存视频文件。</p>
-      <p style="color:var(--faint);font-size:10.5px;letter-spacing:.08em">ATLAS v3.0-alpha · 2026-12 · VITE + NATIVE WEB</p>
+      <p style="color:var(--faint);font-size:10.5px;letter-spacing:.08em">ATLAS v3.1 · 2026-12 · VITE + NATIVE WEB</p>
     </div>
   </div>
 </dialog>

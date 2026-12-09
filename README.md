@@ -3,9 +3,9 @@
 > 一张可旋转、缩放、点击的 Python 知识地图。  
 > 用「星系」组织知识，用「轨道」表达关联，让学习路径可见。
 
-**版本**：ATLAS v3.0-alpha · 2026-12  
+**版本**：ATLAS v3.1 · 2026-12  
 **形态**：单文件 HTML 产物 / Vite + TypeScript 源码 / 纯前端 Canvas 2D  
-**规模**：70 个知识点 · 120 条关联 · 8 条学习路线 · 10 个知识簇 · 7 类来源 · 12 个库节点  
+**规模**：117 个知识点 · 206 条关联 · 12 条学习路线 · 12 个知识簇 · 11 类来源 · 31 个库节点  
 **在线体验**：<https://player0225.github.io/python-knowledge-star-map/>  
 **GitHub**：<https://github.com/player0225/python-knowledge-star-map>  
 **Gitee**：<https://gitee.com/player-0225/python-knowledge-star-map>  
@@ -21,6 +21,14 @@
 项目在核心知识星系之外，单独建立了「Python 库星系」，把 NumPy、Pandas、FastAPI、Django 等常用库放进一条独立轨道。两个星系在星图、球面、分层三种视图下保持各自的形状；库与核心知识之间的关联线默认隐藏，只有选中节点时才出现，避免大量长线破坏可读性。
 
 源码使用 Vite + TypeScript 组织，构建后输出一个自包含 HTML 文件，运行时不需要框架、构建工具或后端；同时支持本地知识库上传、搜索、学习路线、学习清单导出、URL 深链分享和键盘操作。
+
+### v3.1 更新
+
+- 核心知识从 86 个扩充到 117 个，新增「类型系统」「工具链与质量」两个簇，并补充 19 个库节点。
+- 新增 28 个核心知识点，覆盖 Python 3.12+ 类型参数、3.11 异常组/TaskGroup、3.15 默认 UTF-8 等新语义。
+- 新增学习进度、已掌握标记、下一站推荐、随机漫游、悬停速览、簇自动聚焦和 12 站路线进度。
+- 桌面端侧栏改为双列簇网格，库星系独立占整行；主视图限制库标签数量，进入库星系后展开全部。
+- 交互层继续使用 Canvas 2D 帧预算、`prefers-reduced-motion` 降级和 Pointer Events，保持移动端无横向溢出。
 
 ---
 
@@ -60,8 +68,8 @@ Python 知识星图是一个面向 Python 学习者的**知识可视化单页应
 
 ### 2.1 双星系结构
 
-- **核心知识星系**：70 个知识点，按 9 个核心知识簇分布。
-- **Python 库星系**：12 个常用库，作为独立卫星星系存在。
+- **核心知识星系**：86 个知识点，按 11 个核心知识簇分布；叠加 31 个库节点后总计 117 个知识点。
+- **Python 库星系**：31 个常用库，作为独立卫星星系存在。
 - **独立形状**：星图、球面、分层三种模式下，主星系与库星系各自保持独立布局，不会混成一个整体。
 - **按需连线**：库星系与核心星系之间的关联线默认不绘制；只有当前选中节点是关联端点时，才绘制并提亮相关连线。
 
@@ -78,33 +86,40 @@ Python 知识星图是一个面向 Python 学习者的**知识可视化单页应
 ### 2.3 探索与交互
 
 - 拖拽旋转，带惯性；滚轮或双指缩放。
-- 点击星点打开详情面板，展示名称、所属簇、难度、关联数、说明、代码示例、易错点、来源和视频入口。
+- 点击星点打开详情面板，展示名称、所属簇、难度、关联数、说明、代码示例、易错点、来源、视频入口和学习操作。
 - 双击星点将其设为视图中心。
-- 搜索框支持输入关键词、上下键选择、回车定位。
-- 知识簇筛选：点击左侧簇名称进入该簇，再次点击取消。
+- 桌面端悬停星点显示速览卡；移动端不显示，避免遮挡。
+- 搜索框支持输入关键词、上下键选择、回车定位；`/` 或 `Ctrl/Cmd+K` 直接聚焦。
+- 知识簇筛选：点击左侧簇名称进入该簇并自动聚焦质心，再次点击取消。
+- 学习进度：详情内可标记「已掌握」，左侧进度环、路线每站进度和导出清单同步更新。
+- 下一站：详情底部按关联顺序推荐下一个未掌握节点；随机漫游优先选择未掌握节点。
 - 视图开关：自转、流光、标签可独立开关。
 - 品牌 Logo 点击回到总览；`G` 也可回到总览。
 - 全屏按钮进入沉浸视图；`Esc` 关闭详情、搜索或侧栏。
 
 ### 2.4 学习路线
 
-内置 8 站路线：
+内置 12 站路线：
 
 1. 语法底座
 2. 数据组织
 3. 函数与迭代
-4. 对象模型
+4. 对象与类型
 5. 可靠性与工具箱
-6. 进阶与并发
-7. 工程化
-8. 库星系
+6. 进阶机制
+7. 并发与性能
+8. 工程化
+9. 工具链与质量
+10. 数据与 AI
+11. Web、API 与数据库
+12. CLI 与工程库
 
-路线弹窗把每站的知识点做成可点击的 chips，点击后直接定位到星图中的对应星点。快捷键 `R` 打开路线。
+路线弹窗把每站的知识点做成可点击的 chips，点击后直接定位到星图中的对应星点；每站显示完成数和进度条，并提供「开始/继续这条线」按钮。快捷键 `R` 打开路线。
 
 ### 2.5 全部知识点与导出
 
 - 「全部知识点」按知识簇列出所有节点，支持点击定位。
-- 「导出学习清单」会生成一份 Markdown 文件，包含知识点、难度、关联数、视频链接、来源、说明、代码和易错点。
+- 「导出学习清单」会生成一份 Markdown 文件，包含知识点、难度、关联数、视频链接、来源、说明、代码、易错点和「已掌握」状态。
 - 如果导入过本地知识库，导出内容也会包含「本地知识库」章节。
 
 ### 2.6 视频讲解
@@ -130,34 +145,36 @@ Python 知识星图是一个面向 Python 学习者的**知识可视化单页应
 
 | 知识簇 | 英文 | 节点数 | 说明 |
 | --- | --- | ---: | --- |
-| 语法基础 | SYNTAX | 8 | 名字、类型与流程控制 |
-| 数据结构 | DATA STRUCTURES | 7 | 组织与访问数据的容器 |
-| 函数与迭代 | FUNCTIONS | 8 | 把逻辑封装成可复用单元 |
-| 面向对象 | OBJECT MODEL | 6 | 用类型描述状态与行为 |
-| 异常与资源 | ERRORS & I/O | 5 | 让失败可控，让资源释放 |
-| 标准库 | STDLIB | 7 | 电池内置的日常工具箱 |
-| 进阶机制 | INTERNALS | 5 | 解释器与对象模型的深处 |
-| 并发与性能 | CONCURRENCY | 6 | 同时做事，并把事做快 |
+| 语法基础 | SYNTAX | 10 | 名字、类型与流程控制 |
+| 数据结构 | DATA STRUCTURES | 10 | 组织与访问数据的容器 |
+| 函数与迭代 | FUNCTIONS | 9 | 把逻辑封装成可复用单元 |
+| 面向对象 | OBJECT MODEL | 8 | 用类型描述状态与行为 |
+| 异常与资源 | ERRORS & I/O | 6 | 让失败可控，让资源释放 |
+| 标准库 | STDLIB | 11 | 电池内置的日常工具箱 |
+| 进阶机制 | INTERNALS | 7 | 解释器与对象模型的深处 |
+| 并发与性能 | CONCURRENCY | 8 | 同时做事，并把事做快 |
 | 工程实践 | ENGINEERING | 6 | 从脚本走向可交付项目 |
-| Python 库星系 | LIBRARY GALAXY | 12 | 数据、Web、工程与可视化生态 |
+| 类型系统 | TYPE SYSTEM | 6 | 协议、泛型、注解与重载 |
+| 工具链与质量 | TOOLING & QUALITY | 5 | 依赖、检查、CI 与安全 |
+| Python 库星系 | LIBRARY GALAXY | 31 | 数据、Web、AI、工程与可视化生态 |
 
-合计 70 个节点。导入本地资料后，会动态增加「我的知识库」簇。
+合计 117 个节点。导入本地资料后，会动态增加「我的知识库」簇。
 
 ### 3.2 难度分布
 
 | 等级 | 标签 | 数量 |
 | --- | --- | ---: |
-| 1 | 入门 | 18 |
-| 2 | 进阶 | 41 |
-| 3 | 深入 | 11 |
+| 1 | 入门 | 22 |
+| 2 | 进阶 | 69 |
+| 3 | 深入 | 26 |
 
 ### 3.3 库星系节点
 
-`numpy`、`pandas`、`polars`、`matplotlib`、`requests`、`httpx`、`fastapi`、`django`、`sqlalchemy`、`pydantic`、`rich`、`sklearn`（显示名 scikit-learn）。
+`numpy`、`pandas`、`polars`、`pyarrow`、`scipy`、`matplotlib`、`seaborn`、`plotly`、`sklearn`、`torch`、`transformers`、`requests`、`httpx`、`aiohttp`、`fastapi`、`starlette`、`flask`、`django`、`jinja2`、`sqlalchemy`、`alembic`、`redis`、`pydantic`、`rich`、`click`、`typer`、`poetry`、`black`、`mypy`、`hypothesis`、`beautifulsoup`（显示名 Beautiful Soup）。
 
 ### 3.4 资料来源
 
-内置 7 类来源，详情面板和侧栏可跳转：
+内置 11 类来源，详情面板和侧栏可跳转：
 
 - Python 3.15 官方文档
 - PEP 8 · Style Guide
@@ -166,6 +183,10 @@ Python 知识星图是一个面向 Python 学习者的**知识可视化单页应
 - Python Cookbook, 3rd ed.
 - CPython Internals
 - PyPI · Python Package Index
+- Python Packaging User Guide
+- Astral · Ruff / uv
+- NumPy / SciPy Docs
+- PyTorch Docs
 
 ### 3.5 内容基准
 
@@ -187,12 +208,13 @@ Python 知识星图是一个面向 Python 学习者的**知识可视化单页应
 
 ### 4.2 渲染与交互
 
-- 数据层：`CLUSTERS`、`NODES`、`EDGES`、`PATHS`、`SOURCES`、视频映射表。
-- 布局层：根据当前模式生成三维坐标，再投影到二维 Canvas；主星系与卫星星系分别计算中心和缩放。
-- 渲染层：星点、光晕、轨道线、关联线、标签分层绘制；使用 `requestAnimationFrame` 驱动动画。
-- 交互层：Pointer Events 处理拖拽、双指缩放、点击命中；滚轮缩放；键盘旋转/缩放。
-- 响应式：`ResizeObserver` 监听画布容器，按设备像素比缩放 Canvas。
-- 状态：当前模式、选中节点、筛选簇、缩放目标、自转/流光/标签开关、搜索状态。
+- 数据层：`CLUSTERS`、`NODES`、`EDGES`、`PATHS`、`SOURCES`、视频映射表；v3.1 新增内容集中在 `src/atlas-extra.ts`，避免主数据文件继续膨胀。
+- 布局层：根据当前模式生成三维坐标，再投影到二维 Canvas；主星系与卫星星系分别计算中心和缩放；库星系节点超过 18 个时自动变为三臂。
+- 渲染层：星点、光晕、轨道线、关联线、标签分层绘制；使用 `requestAnimationFrame` 驱动动画；已掌握节点带薄荷色弧线。
+- 交互层：Pointer Events 处理拖拽、双指缩放、点击命中；滚轮缩放；选中任意知识簇时镜头自动聚焦质心；桌面悬停显示速览卡。
+- 学习层：详情标记「已掌握」写入 `python-atlas-progress-v1`；侧栏环形进度、路线每站进度、推荐下一站与随机漫游共享同一状态。
+- 响应式：`ResizeObserver` 监听画布容器，按设备像素比缩放 Canvas；移动端默认隐藏库标签，避免与核心标签重叠。
+- 状态：当前模式、选中节点、筛选簇、缩放目标、自转/流光/标签开关、搜索状态、学习进度。
 
 ### 4.3 数据模型
 
@@ -254,7 +276,7 @@ npm run dev
 npm run build
 ```
 
-构建会执行 TypeScript 检查、Vite 打包，并输出两个位置：
+构建会执行 TypeScript 检查、Vite 打包，并输出多个发布位置：
 
 - `dist/index.html`：完整单文件产物，可直接双击打开。
 - `docs/index.html`：GitHub Pages 备用产物副本。
@@ -262,7 +284,17 @@ npm run build
 
 构建后的页面不依赖 Node、数据库或后端接口；上传知识库仍保存在浏览器本地。
 
-### 5.3 本地 HTTP 服务
+### 5.3 浏览器验收
+
+```bash
+npm run check:v31          # 117 节点、进度、路线、随机漫游、簇聚焦
+npm run check:visual       # 桌面/移动端截图与字号
+npm run check:interaction  # 深链、分享、筛选
+npm run check:perf         # Canvas 帧预算
+npm run check:online       # 线上 GitHub Pages 端到端
+```
+
+### 5.4 本地 HTTP 服务
 
 构建后可在 `dist` 目录执行：
 
@@ -305,7 +337,7 @@ https://fcndnorlgd0r.doubao.link/app/app_17kk55hcc91
 | 点击左侧知识簇 | 筛选该簇；再次点击取消 |
 | 点击顶部视图按钮 | 切换星图/球面/分层 |
 | 点击「自转 / 流光 / 标签」 | 开关对应效果 |
-| 点击「学习路线」 | 打开 8 站路线 |
+| 点击「学习路线」 | 打开 12 站路线 |
 | 点击「全部知识点」 | 打开全量索引 |
 | 点击「导出学习清单」 | 下载 Markdown |
 
@@ -436,18 +468,19 @@ next(it)
 
 ## 8. 自定义与扩展
 
-数据和逻辑都在 `src/legacy.ts`，样式在 `src/styles.css`；修改后运行 `npm run build` 重新生成单文件。主要修改以下常量：
+数据和逻辑都在 `src/legacy.ts`，v3.1 的扩展内容在 `src/atlas-extra.ts`，样式在 `src/styles.css`；修改后运行 `npm run build` 重新生成单文件。主要修改以下常量：
 
 | 常量 | 位置 | 用途 |
 | --- | --- | --- |
 | `CLUSTERS` | `src/legacy.ts` | 知识簇名称、颜色、英文名、提示 |
 | `NODES` | `src/legacy.ts` | 知识点内容 |
 | `EDGES` | `src/legacy.ts` | 知识点关联 |
-| `PATHS` | `src/legacy.ts` | 8 站学习路线 |
+| `PATHS` | `src/legacy.ts` | 12 站学习路线 |
 | `SOURCES` | `src/legacy.ts` | 资料来源 |
 | `VIDEO_META` | `src/legacy.ts` | 视频标题与时长 |
 | `VIDEO_GUIDES` | `src/legacy.ts` | 每个知识簇的默认片单 |
 | `VIDEO_NODE` | `src/legacy.ts` | 单个知识点的覆盖视频 |
+| `EXTRA_*` | `src/atlas-extra.ts` | v3.1 新增簇、节点、关联、路线与视频 |
 
 ### 8.1 新增知识点
 
@@ -459,7 +492,7 @@ next(it)
 
 ### 8.2 新增知识簇
 
-在 `CLUSTERS` 中增加 `{ id, name, en, color, hint }`，然后在 `NODES` 中使用该 `id`。侧栏数量会自动统计。
+在 `CLUSTERS` 中增加 `{ id, name, en, color, hint }`，然后在 `NODES` 中使用该 `id`。侧栏数量会自动统计。若扩展内容较多，优先写进 `src/atlas-extra.ts` 的 `EXTRA_CLUSTERS / EXTRA_NODES / EXTRA_EDGES`，由主文件合并。
 
 ### 8.3 修改主题
 
@@ -504,6 +537,8 @@ https://player0225.github.io/python-knowledge-star-map/
 
 发布源为 `main` 分支根目录，`index.html` 由 `npm run build` 生成；`.nojekyll` 用于关闭 Jekyll 处理。也可以把 Pages 发布目录切换到 `/docs`，内容相同。
 
+`.github/workflows/deploy.yml` 在源文件变化时执行 `npm ci && npm run build`，并把新的 `index.html`、`Python知识星图.html` 与 `docs/` 自动提交回 `main`；构建与发布均可在 GitHub Actions 中追踪。
+
 ### 9.3 Gitee
 
 Gitee 镜像仓库：
@@ -535,14 +570,17 @@ Python知识星图/
 ├─ Python知识星图.html     # 构建后的单文件（兼容入口）
 ├─ src/
 │  ├─ main.ts              # 入口：样式 + 应用
-│  ├─ legacy.ts            # 数据、布局、Canvas、交互、UI
-│  └─ styles.css           # 全部样式与 v3.0 可读性层
+│  ├─ legacy.ts            # 布局、Canvas、交互、UI
+│  ├─ atlas-extra.ts       # v3.1 新增知识簇、节点、关联与路线
+│  └─ styles.css           # 全部样式与 v3.1 可读性/交互层
 ├─ scripts/
 │  ├─ split-legacy.mjs     # 从 v2.1 单文件拆出源码（一次性）
-│  ├─ copy-pages.mjs       # 复制 dist/app.html 到三个发布位置
+│  ├─ copy-pages.mjs       # 复制 dist/app.html 到多个发布位置
 │  ├─ visual-check.mjs     # 桌面/移动端截图与字号验收
 │  ├─ interaction-check.mjs# 深链、分享、筛选验收
-│  └─ perf-check.mjs       # 帧预算验收
+│  ├─ v31-check.mjs        # 学习进度、路线、随机漫游、簇聚焦验收
+│  ├─ perf-check.mjs       # 帧预算验收
+│  └─ online-check.mjs     # 线上 GitHub Pages 桌面/移动端验收
 ├─ dist/index.html         # 构建后的单文件
 ├─ docs/index.html         # GitHub Pages 备用产物
 ├─ archive/
@@ -569,7 +607,7 @@ Python知识星图/
 
 ### 11.2 性能
 
-- 70 个节点、120 条边属于轻量级 Canvas 场景。
+- 117 个节点、206 条边属于轻量级 Canvas 场景。
 - Canvas 按设备像素比缩放，避免高分屏模糊；低端设备（≤4 核或 ≤4GB 内存）DPR 上限为 1.5。
 - 帧预算：拖拽/缩放/聚焦时 60fps；自转、流光和选中呼吸动画 24–30fps；后台标签页与 `prefers-reduced-motion` 下暂停绘制。
 - `ResizeObserver` 响应容器尺寸变化。
@@ -647,8 +685,8 @@ A：双击需要落在星点上；空白区域双击不会聚焦。
 
 ## 15. 版本与版权
 
-**当前版本**：ATLAS v3.0-alpha · 2026-12
+**当前版本**：ATLAS v3.1 · 2026-12
 
-主要能力：双星系、三种视图、库关联按选中显示、本地知识库、视频讲解、学习路线、学习清单导出、现代 CSS 排版与键盘操作。
+主要能力：双星系、三种视图、库关联按选中显示、本地知识库、视频讲解、12 站学习路线、学习进度与已掌握标记、悬停速览、随机漫游、下一站推荐、学习清单导出、现代 CSS 排版与键盘操作。
 
 内容为学习整理，参考 Python 官方文档、PEP、技术书籍与 PyPI；具体细节请以官方文档为准。B 站视频版权归原作者所有，页面仅提供外链。项目未单独声明开源许可证，二次分发前请确认内容与素材的授权范围。
