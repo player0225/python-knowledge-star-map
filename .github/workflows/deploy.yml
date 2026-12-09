@@ -21,13 +21,23 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Fetch deployment bundle
+      - name: Download bundle
         run: |
           curl -L --fail --retry 3 --retry-delay 2 'https://aka.doubaocdn.com/s/nj51VoFqvO' -o /tmp/atlas.zip
+          test -s /tmp/atlas.zip
+          ls -l /tmp/atlas.zip
+
+      - name: Unpack bundle
+        run: |
           rm -rf /tmp/atlas-bundle
           mkdir -p /tmp/atlas-bundle
           unzip -q /tmp/atlas.zip -d /tmp/atlas-bundle
-          rsync -a --exclude '.git' /tmp/atlas-bundle/deploy-bundle/ ./
+          test -d /tmp/atlas-bundle/deploy-bundle
+          ls -la /tmp/atlas-bundle/deploy-bundle | head
+
+      - name: Apply bundle
+        run: |
+          cp -a /tmp/atlas-bundle/deploy-bundle/. ./
 
       - name: Commit deployed files
         run: |
