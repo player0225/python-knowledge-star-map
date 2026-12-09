@@ -6,7 +6,10 @@
 **版本**：ATLAS v2.1 · 2026-12  
 **形态**：单文件 HTML / 纯前端 / Canvas 2D  
 **规模**：70 个知识点 · 120 条关联 · 8 条学习路线 · 10 个知识簇 · 7 类来源 · 12 个库节点  
-**在线体验**：<https://fcndnorlgd0r.doubao.link/app/app_17kk55hcc91>  
+**在线体验**：<https://player0225.github.io/python-knowledge-star-map/>  
+**GitHub**：<https://github.com/player0225/python-knowledge-star-map>  
+**Gitee**：<https://gitee.com/player-0225/python-knowledge-star-map>  
+**豆包在线版**：<https://fcndnorlgd0r.doubao.link/app/app_17kk55hcc91>  
 **本地文件**：`Python知识星图.html`
 
 ---
@@ -451,7 +454,27 @@ next(it)
 
 不需要 Node 运行时、数据库或后端接口。若托管平台有缓存，更新后可通过文件名加版本号或查询参数刷新。
 
-### 9.2 豆包托管
+### 9.2 GitHub Pages
+
+当前主站部署在 GitHub Pages：
+
+```text
+https://player0225.github.io/python-knowledge-star-map/
+```
+
+仓库根目录包含 `index.html`，负责跳转到中文文件名的应用页面；`.nojekyll` 用于关闭 Jekyll 处理。GitHub Pages 的发布源为 `main` 分支根目录。
+
+### 9.3 Gitee
+
+Gitee 镜像仓库：
+
+```text
+https://gitee.com/player-0225/python-knowledge-star-map
+```
+
+Gitee Pages 是否可用取决于账号实名认证与服务状态；若未开启，不影响仓库源码浏览与克隆。
+
+### 9.4 豆包托管
 
 当前在线版本部署在豆包应用托管：
 
@@ -468,6 +491,8 @@ https://fcndnorlgd0r.doubao.link/app/app_17kk55hcc91
 ```text
 Python知识星图/
 ├─ Python知识星图.html   # 全部页面、样式、数据与逻辑
+├─ index.html            # GitHub Pages 入口，跳转到主应用
+├─ .nojekyll             # 关闭 GitHub Pages 的 Jekyll 处理
 └─ README.md             # 项目说明
 ```
 
