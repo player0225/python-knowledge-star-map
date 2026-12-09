@@ -3,14 +3,14 @@
 > 一张可旋转、缩放、点击的 Python 知识地图。  
 > 用「星系」组织知识，用「轨道」表达关联，让学习路径可见。
 
-**版本**：ATLAS v2.1 · 2026-12  
-**形态**：单文件 HTML / 纯前端 / Canvas 2D  
+**版本**：ATLAS v3.0-alpha · 2026-12  
+**形态**：单文件 HTML 产物 / Vite + TypeScript 源码 / 纯前端 Canvas 2D  
 **规模**：70 个知识点 · 120 条关联 · 8 条学习路线 · 10 个知识簇 · 7 类来源 · 12 个库节点  
 **在线体验**：<https://player0225.github.io/python-knowledge-star-map/>  
 **GitHub**：<https://github.com/player0225/python-knowledge-star-map>  
 **Gitee**：<https://gitee.com/player-0225/python-knowledge-star-map>  
 **豆包在线版**：<https://fcndnorlgd0r.doubao.link/app/app_17kk55hcc91>  
-**本地文件**：`Python知识星图.html`
+**本地文件**：`dist/index.html`（构建产物）或 `docs/index.html`（Pages 产物）
 
 ---
 
@@ -20,7 +20,7 @@
 
 项目在核心知识星系之外，单独建立了「Python 库星系」，把 NumPy、Pandas、FastAPI、Django 等常用库放进一条独立轨道。两个星系在星图、球面、分层三种视图下保持各自的形状；库与核心知识之间的关联线默认隐藏，只有选中节点时才出现，避免大量长线破坏可读性。
 
-整个项目只有一个 HTML 文件，使用原生 JavaScript 和 Canvas 2D 绘制，不依赖 React、Vue 或构建工具；同时支持本地知识库上传、搜索、学习路线、学习清单导出和键盘操作。
+源码使用 Vite + TypeScript 组织，构建后输出一个自包含 HTML 文件，运行时不需要框架、构建工具或后端；同时支持本地知识库上传、搜索、学习路线、学习清单导出、URL 深链分享和键盘操作。
 
 ---
 
@@ -52,7 +52,7 @@ Python 知识星图是一个面向 Python 学习者的**知识可视化单页应
 - **课堂演示**：用星系图讲“变量、类型、函数、对象、并发”之间的关系。
 - **知识产品原型**：展示纯前端知识图谱、本地知识库和现代 Web 交互的实现方式。
 
-项目当前以 Python 3.15 为内容基准，重点覆盖语言基础、数据结构、函数与迭代、面向对象、异常与资源、标准库、进阶机制、并发与性能、工程实践，以及第三方库生态。
+项目当前以 Python 3.15.3 为内容基准，重点覆盖语言基础、数据结构、函数与迭代、面向对象、异常与资源、标准库、进阶机制、并发与性能、工程实践，以及第三方库生态。
 
 ---
 
@@ -177,12 +177,13 @@ Python 知识星图是一个面向 Python 学习者的**知识可视化单页应
 
 ### 4.1 技术栈
 
-- **HTML5**：单文件结构，语义化区块与 `<dialog>` 弹窗。
-- **CSS**：内联样式，使用 CSS 变量、Grid/Flex、容器查询、`color-mix()`、`@starting-style`、`transition-behavior: allow-discrete`、`text-wrap: pretty` 等现代能力。
-- **JavaScript**：原生 ES2020+，无框架、无打包器、无运行时依赖。
-- **Canvas 2D**：负责星图、连线、标签、光晕和动画。
-- **字体**：Manrope（拉丁/数字）、Noto Sans SC（中文）、JetBrains Mono（等宽）。
+- **HTML5**：语义化区块与 `<dialog>` 弹窗；Vite 入口模板。
+- **CSS**：独立 `src/styles.css`，使用 CSS 变量、Grid/Flex、容器查询、`color-mix()`、`@starting-style`、`transition-behavior: allow-discrete`、`text-wrap: pretty` 等现代能力。
+- **JavaScript / TypeScript**：原生 ES2022+；Vite 负责模块打包，最终通过 `vite-plugin-singlefile` 内联为一个 HTML。
+- **Canvas 2D**：负责星图、连线、标签、光晕和动画；交互帧 60fps，环境动画 24–30fps，后台标签页暂停。
+- **字体**：Manrope（拉丁/数字）、Noto Sans SC（中文）、JetBrains Mono（等宽）；只请求 400/500/600 三个字重。
 - **存储**：`localStorage`，键名 `python-atlas-kb-v1`。
+- **深链**：`#n=<node>&v=<mode>&c=<cluster>` 可还原选中节点、视图和知识簇。
 
 ### 4.2 渲染与交互
 
@@ -236,15 +237,34 @@ Python 知识星图是一个面向 Python 学习者的**知识可视化单页应
 
 ## 5. 快速开始
 
-### 5.1 直接打开
+### 5.1 安装与开发
 
-双击 `Python知识星图.html`，或右键选择浏览器打开即可。页面不依赖构建步骤。
+需要 Node.js 20.19+（推荐 22+）：
 
-> 部分浏览器对 `file://` 下的 `localStorage` 有更严格的限制。如果知识库上传后无法保存，建议使用本地 HTTP 服务。
+```bash
+npm install
+npm run dev
+```
 
-### 5.2 本地 HTTP 服务
+打开 `http://127.0.0.1:5173/app.html`。开发模式支持热更新；源码位于 `src/`。
 
-在项目目录执行：
+### 5.2 构建单文件
+
+```bash
+npm run build
+```
+
+构建会执行 TypeScript 检查、Vite 打包，并输出两个位置：
+
+- `dist/index.html`：完整单文件产物，可直接双击打开。
+- `docs/index.html`：GitHub Pages 备用产物副本。
+- `index.html` / `Python知识星图.html`：根目录可直接打开、也用于 GitHub Pages 的同步副本。
+
+构建后的页面不依赖 Node、数据库或后端接口；上传知识库仍保存在浏览器本地。
+
+### 5.3 本地 HTTP 服务
+
+构建后可在 `dist` 目录执行：
 
 ```bash
 python -m http.server 8000
@@ -253,16 +273,22 @@ python -m http.server 8000
 然后访问：
 
 ```text
-http://localhost:8000/Python知识星图.html
+http://localhost:8000/
 ```
 
-### 5.3 在线访问
+### 5.4 在线访问
+
+```text
+https://player0225.github.io/python-knowledge-star-map/
+```
+
+GitHub Pages 为主站；Gitee 为源码镜像。豆包在线版仍保留：
 
 ```text
 https://fcndnorlgd0r.doubao.link/app/app_17kk55hcc91
 ```
 
-在线版由豆包托管，页面右下角可能出现平台注入的「分享 / 豆包 AI 生成」浮层，详见[已知限制](#12-已知限制)。
+豆包预览器可能在右下角注入「分享 / 豆包 AI 生成」浮层，详见[已知限制](#12-已知限制)。
 
 ---
 
@@ -301,7 +327,21 @@ https://fcndnorlgd0r.doubao.link/app/app_17kk55hcc91
 
 搜索框内使用 `↑` `↓` 选择结果，`Enter` 定位，`Esc` 关闭。
 
-### 6.3 详情面板
+### 6.3 分享与深链
+
+详情面板顶部的分享按钮会生成带状态的链接：
+
+```text
+#n=str&v=sphere&c=text
+```
+
+- `n`：知识点 id，例如 `str`
+- `v`：视图，`galaxy` / `sphere` / `layers`
+- `c`：知识簇 id，例如 `syntax`、`libs`
+
+桌面端优先复制链接并提示；移动端支持系统分享面板时直接调起分享。打开链接会自动恢复节点、视图和筛选。
+
+### 6.4 详情面板
 
 详情面板包含：
 
@@ -396,18 +436,18 @@ next(it)
 
 ## 8. 自定义与扩展
 
-所有内容都在 `Python知识星图.html` 内，主要修改以下常量：
+数据和逻辑都在 `src/legacy.ts`，样式在 `src/styles.css`；修改后运行 `npm run build` 重新生成单文件。主要修改以下常量：
 
 | 常量 | 位置 | 用途 |
 | --- | --- | --- |
-| `CLUSTERS` | 数据区 | 知识簇名称、颜色、英文名、提示 |
-| `NODES` | 数据区 | 知识点内容 |
-| `EDGES` | 数据区 | 知识点关联 |
-| `PATHS` | 数据区 | 8 站学习路线 |
-| `SOURCES` | 数据区 | 资料来源 |
-| `VIDEO_META` | 数据区 | 视频标题与时长 |
-| `VIDEO_GUIDES` | 数据区 | 每个知识簇的默认片单 |
-| `VIDEO_NODE` | 数据区 | 单个知识点的覆盖视频 |
+| `CLUSTERS` | `src/legacy.ts` | 知识簇名称、颜色、英文名、提示 |
+| `NODES` | `src/legacy.ts` | 知识点内容 |
+| `EDGES` | `src/legacy.ts` | 知识点关联 |
+| `PATHS` | `src/legacy.ts` | 8 站学习路线 |
+| `SOURCES` | `src/legacy.ts` | 资料来源 |
+| `VIDEO_META` | `src/legacy.ts` | 视频标题与时长 |
+| `VIDEO_GUIDES` | `src/legacy.ts` | 每个知识簇的默认片单 |
+| `VIDEO_NODE` | `src/legacy.ts` | 单个知识点的覆盖视频 |
 
 ### 8.1 新增知识点
 
@@ -444,7 +484,7 @@ next(it)
 
 ### 9.1 静态托管
 
-将 `Python知识星图.html` 上传到任意静态托管服务即可：
+将 `docs/index.html`、`dist/index.html` 或根目录 `Python知识星图.html` 上传到任意静态托管服务即可：
 
 - GitHub Pages
 - Cloudflare Pages
@@ -462,7 +502,7 @@ next(it)
 https://player0225.github.io/python-knowledge-star-map/
 ```
 
-仓库根目录包含 `index.html`，负责跳转到中文文件名的应用页面；`.nojekyll` 用于关闭 Jekyll 处理。GitHub Pages 的发布源为 `main` 分支根目录。
+发布源为 `main` 分支根目录，`index.html` 由 `npm run build` 生成；`.nojekyll` 用于关闭 Jekyll 处理。也可以把 Pages 发布目录切换到 `/docs`，内容相同。
 
 ### 9.3 Gitee
 
@@ -472,7 +512,7 @@ Gitee 镜像仓库：
 https://gitee.com/player-0225/python-knowledge-star-map
 ```
 
-Gitee Pages 是否可用取决于账号实名认证与服务状态；若未开启，不影响仓库源码浏览与克隆。
+Gitee Pages 服务已下线，因此 Gitee 只作为源码镜像；源码浏览、克隆和 Issue 不受影响。
 
 ### 9.4 豆包托管
 
@@ -490,10 +530,27 @@ https://fcndnorlgd0r.doubao.link/app/app_17kk55hcc91
 
 ```text
 Python知识星图/
-├─ Python知识星图.html   # 全部页面、样式、数据与逻辑
-├─ index.html            # GitHub Pages 入口，跳转到主应用
-├─ .nojekyll             # 关闭 GitHub Pages 的 Jekyll 处理
-└─ README.md             # 项目说明
+├─ app.html                # Vite 开发入口模板
+├─ index.html              # 构建后的单文件（GitHub Pages 入口）
+├─ Python知识星图.html     # 构建后的单文件（兼容入口）
+├─ src/
+│  ├─ main.ts              # 入口：样式 + 应用
+│  ├─ legacy.ts            # 数据、布局、Canvas、交互、UI
+│  └─ styles.css           # 全部样式与 v3.0 可读性层
+├─ scripts/
+│  ├─ split-legacy.mjs     # 从 v2.1 单文件拆出源码（一次性）
+│  ├─ copy-pages.mjs       # 复制 dist/app.html 到三个发布位置
+│  ├─ visual-check.mjs     # 桌面/移动端截图与字号验收
+│  ├─ interaction-check.mjs# 深链、分享、筛选验收
+│  └─ perf-check.mjs       # 帧预算验收
+├─ dist/index.html         # 构建后的单文件
+├─ docs/index.html         # GitHub Pages 备用产物
+├─ archive/
+│  └─ Python知识星图-v2.1.html  # 重构前基线
+├─ package.json
+├─ vite.config.ts
+├─ tsconfig.json
+└─ README.md
 ```
 
 运行时不会生成额外文件；上传的知识库保存在浏览器 `localStorage` 中。
@@ -513,7 +570,8 @@ Python知识星图/
 ### 11.2 性能
 
 - 70 个节点、120 条边属于轻量级 Canvas 场景。
-- Canvas 按设备像素比缩放，避免高分屏模糊。
+- Canvas 按设备像素比缩放，避免高分屏模糊；低端设备（≤4 核或 ≤4GB 内存）DPR 上限为 1.5。
+- 帧预算：拖拽/缩放/聚焦时 60fps；自转、流光和选中呼吸动画 24–30fps；后台标签页与 `prefers-reduced-motion` 下暂停绘制。
 - `ResizeObserver` 响应容器尺寸变化。
 - 自转和流光可关闭；系统开启「减少动态效果」时会自动关闭。
 - 本地知识库有单文件 2 MB、每份 60 个节点的上限，避免一次性导入过多内容。
@@ -589,7 +647,7 @@ A：双击需要落在星点上；空白区域双击不会聚焦。
 
 ## 15. 版本与版权
 
-**当前版本**：ATLAS v2.1 · 2026-12
+**当前版本**：ATLAS v3.0-alpha · 2026-12
 
 主要能力：双星系、三种视图、库关联按选中显示、本地知识库、视频讲解、学习路线、学习清单导出、现代 CSS 排版与键盘操作。
 

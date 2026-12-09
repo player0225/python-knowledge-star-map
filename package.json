@@ -1,0 +1,21 @@
+{
+  "name": "python-knowledge-star-map",
+  "private": true,
+  "version": "3.0.0-alpha.1",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "tsc --noEmit && vite build && node scripts/copy-pages.mjs",
+    "build:only": "vite build && node scripts/copy-pages.mjs",
+    "preview": "vite preview --host 127.0.0.1",
+    "check:visual": "node scripts/visual-check.mjs",
+    "check:perf": "node scripts/perf-check.mjs",
+    "check:interaction": "node scripts/interaction-check.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.65.2",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2",
+    "vite-plugin-singlefile": "^2.3.4"
+  }
+}
